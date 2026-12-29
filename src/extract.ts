@@ -16,11 +16,13 @@ import {
   isFunctionTypeNode,
   isGetAccessorDeclaration,
   isIdentifier,
+  isImportDeclaration,
   isIndexSignatureDeclaration,
   isInterfaceDeclaration,
   isIntersectionTypeNode,
   isMethodDeclaration,
   isMethodSignatureDeclaration,
+  isNamedImports,
   isParenthesizedTypeNode,
   isPropertyDeclaration,
   isPropertySignatureDeclaration,
@@ -34,6 +36,7 @@ import {
   type MethodSignatureDeclaration,
   type Node,
   type ParameterDeclaration,
+  type SourceFile,
   SyntaxKind,
   type TypeNode,
 } from 'typescript/ast';
@@ -101,6 +104,7 @@ class Extractor {
   readonly #checker: Checker;
   readonly #root: string;
   readonly #report: (diagnostic: Diagnostic) => void;
+  readonly #aliases = new Map<string, Map<string, string>>();
   readonly #comments = new Map<string, Comment | undefined>();
   /** Keys of exported symbols, which get their own section. */
   readonly #exported: Set<string>;
@@ -136,13 +140,39 @@ class Extractor {
       this.#comments.set(
         id,
         parseComment(
-          file.text.slice(block.pos, block.end).trim(),
+          this.resolveAliases(
+            file,
+            file.text.slice(block.pos, block.end).trim(),
+          ),
           this.location(node, block.pos),
           this.#report,
         ),
       );
     }
     return this.#comments.get(id);
+  }
+
+  /** Links may use the name a symbol was imported as, which readers never see. */
+  resolveAliases(file: SourceFile, comment: string): string {
+    if (!comment.includes('{@link')) return comment;
+    let aliases = this.#aliases.get(file.fileName);
+    if (!aliases) {
+      aliases = new Map();
+      for (const statement of file.statements) {
+        if (!isImportDeclaration(statement)) continue;
+        const bindings = statement.importClause?.namedBindings;
+        if (!bindings || !isNamedImports(bindings)) continue;
+        for (const { name, propertyName } of bindings.elements) {
+          if (propertyName) aliases.set(name.getText(), propertyName.getText());
+        }
+      }
+      this.#aliases.set(file.fileName, aliases);
+    }
+    const names = aliases;
+    return comment.replace(
+      /(\{@link(?:code|plain)?\s+)([\w$]+)/g,
+      (_match, tag: string, name: string) => tag + (names.get(name) ?? name),
+    );
   }
 
   code(node: Node, start: number, end: number): string {
@@ -649,11 +679,14 @@ class Extractor {
         parent.name && this.#checker.getSymbolAtLocation(parent.name);
       const group = groups.get(from) ?? {
         from: symbol ? { text: from, ref: keyOf(symbol) } : from,
-        names: [],
+        members: [],
       };
-      group.names.push(
-        isMethodDeclaration(declaration) ? `${property.name}()` : property.name,
-      );
+      group.members.push({
+        name: isMethodDeclaration(declaration)
+          ? `${property.name}()`
+          : property.name,
+        modifiers: modifiersOf(declaration),
+      });
       groups.set(from, group);
     }
     return [...groups.values()];
@@ -716,13 +749,22 @@ class Extractor {
       doc.extends = interfaces.flatMap((node) =>
         this.heritage(node.heritageClauses, SyntaxKind.ExtendsKeyword),
       );
-      doc.members = interfaces.flatMap((node) =>
-        node.members.flatMap((member) =>
-          this.member(member, comment?.properties),
-        ),
+      const members = interfaces.flatMap((node) => [...node.members]);
+      doc.members = members
+        .filter((member) => !isMethodSignatureDeclaration(member))
+        .flatMap((member) => this.member(member, comment?.properties));
+      const methods = Map.groupBy(
+        members.filter(isMethodSignatureDeclaration),
+        nameText,
       );
+      doc.methods = [...methods].flatMap(([methodName, overloads]) => {
+        const method = this.callable(methodName, overloads, (node) =>
+          this.functionCode(methodName, node),
+        );
+        return method.comment?.hidden ? [] : [method];
+      });
       doc.code =
-        doc.members.length > 0
+        doc.members.length + doc.methods.length > 0
           ? ''
           : this.code(first, first.getStart(), first.getEnd());
       return doc;

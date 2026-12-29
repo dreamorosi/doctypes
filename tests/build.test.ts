@@ -48,8 +48,27 @@ describe('generate', () => {
     expect(page('cart/other.md')).not.toContain('hidden');
   });
 
+  it('shows protected members only when asked', () => {
+    const { pages } = generate({ ...config, showProtected: true });
+
+    expect(page('cart/cart.md')).not.toContain('recalculate');
+    expect(pages.get('cart/cart.md')).toContain('protected recalculate()');
+  });
+
   it('links types across packages without a build', () => {
     expect(page('cart/cart.md')).toContain('[Money](../money.md#Money)');
+  });
+
+  it('links to documentation elsewhere', () => {
+    const { diagnostics, pages } = generate({
+      ...config,
+      externalLinks: { Missing: 'https://example.com/missing' },
+    });
+
+    expect(pages.get('cart/cart.md')).toContain(
+      '[`Missing`](https://example.com/missing)',
+    );
+    expect(diagnostics.map(({ code }) => code)).not.toContain('broken-link');
   });
 
   it('reports broken links and unknown parameters', () => {
@@ -68,7 +87,7 @@ describe('generate', () => {
 
     expect(
       diagnostics.filter(({ code }) => code === 'unplaced-export'),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   });
 
   it.each([

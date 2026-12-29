@@ -86,6 +86,7 @@ const planPages = (
       path: page.path,
       title: page.title,
       ...(page.description && { description: page.description }),
+      showProtected: page.showProtected ?? config.showProtected ?? false,
       symbols: own,
     };
   });
@@ -131,7 +132,7 @@ export const generate = (config: ResolvedConfig): BuildResult => {
   const documented = new Set(config.pages.map((page) => page.package));
   const symbols = extract(project, documented, report);
   const pages = planPages(config, project.packages, symbols, report);
-  const markdown = render(pages, config.sourceUrl, report);
+  const markdown = render(pages, config, report);
 
   return { pages: markdown, diagnostics: [...diagnostics.values()] };
 };

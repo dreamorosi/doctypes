@@ -1,12 +1,27 @@
 {
   "name": "@dreamorosi/doctypes",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Generate curated Markdown API reference pages from TypeScript source, ready for Zensical and MkDocs.",
+  "keywords": [
+    "typescript",
+    "documentation",
+    "api-reference",
+    "jsdoc",
+    "markdown",
+    "zensical",
+    "mkdocs"
+  ],
   "license": "MIT",
   "author": "Andrea Amorosi",
+  "homepage": "https://github.com/dreamorosi/doctypes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dreamorosi/doctypes.git"
+  },
+  "bugs": "https://github.com/dreamorosi/doctypes/issues",
   "type": "module",
   "bin": {
-    "doctypes": "./dist/cli.js"
+    "doctypes": "dist/cli.js"
   },
   "exports": {
     ".": {
@@ -39,7 +54,6 @@
     "node": ">=22.18.0"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }

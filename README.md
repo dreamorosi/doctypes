@@ -1,0 +1,61 @@
+# doctypes
+
+Generates curated API reference pages from TypeScript source, as Markdown for [Zensical](https://zensical.org) and MkDocs Material.
+
+> Early prototype, not published yet.
+
+- You choose the pages and what goes on them. `doctypes` tells you what's missing.
+- Reads source files through the TypeScript 7.1 API, so packages don't need to be built first.
+- Finds broken `{@link}`s, unclosed code blocks and `@param`s that don't match.
+
+## Usage
+
+Create `doctypes.config.ts`, or `doctypes.config.mts` if your root `package.json` doesn't have `"type": "module"`:
+
+```ts
+import { defineConfig } from '@dreamorosi/doctypes';
+
+export default defineConfig({
+  packages: ['packages/*'],
+  outDir: 'docs/api',
+  sourceUrl: 'https://github.com/me/repo/blob/main/{path}#L{line}',
+  pages: [
+    {
+      path: 'cart.md',
+      title: 'Cart',
+      package: '@shop/cart',
+      symbols: ['Cart'],
+    },
+    // Without `symbols`, a page shows every export not listed elsewhere.
+    {
+      path: 'types.md',
+      title: 'Types',
+      package: '@shop/cart',
+      entryPoints: ['./types'],
+    },
+  ],
+});
+```
+
+Then run `doctypes build`, or `doctypes check --strict` in CI. Add the pages to `nav` in your site's config.
+
+The site needs the `admonition`, `attr_list`, `tables` and `pymdownx.superfences` Markdown extensions.
+
+## Requirements
+
+- Node.js 22.18 or later
+- ESM packages whose `exports` point to files compiled from `rootDir` to `outDir`
+
+## Development
+
+```sh
+npm install
+npm run lint && npm run typecheck && npm test
+POWERTOOLS_DIR=/path/to/checkout node src/cli.ts build -c examples/powertools.config.ts
+```
+
+Read [`PROVENANCE.md`](PROVENANCE.md) before contributing.
+
+## License
+
+MIT

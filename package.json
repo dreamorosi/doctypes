@@ -1,0 +1,44 @@
+{
+  "name": "@dreamorosi/doctypes",
+  "version": "0.0.0",
+  "description": "Generate curated Markdown API reference pages from TypeScript source, ready for Zensical and MkDocs.",
+  "license": "MIT",
+  "author": "Andrea Amorosi",
+  "type": "module",
+  "bin": {
+    "doctypes": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest --run",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "typescript": "~7.1.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

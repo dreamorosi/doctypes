@@ -2,11 +2,17 @@
 
 Generates curated API reference pages from TypeScript source, as Markdown for [Zensical](https://zensical.org) and MkDocs Material.
 
-> Early prototype, not published yet.
+> This is an early version, so options and output may change before 1.0.
 
 - You choose the pages and what goes on them. `doctypes` tells you what's missing.
 - Reads source files through the TypeScript 7.1 API, so packages don't need to be built first.
 - Finds broken `{@link}`s, unclosed code blocks and `@param`s that don't match.
+
+## Installation
+
+```sh
+npm install --save-dev @dreamorosi/doctypes
+```
 
 ## Usage
 
@@ -37,7 +43,7 @@ export default defineConfig({
 });
 ```
 
-Then run `doctypes build`, or `doctypes check --strict` in CI. Add the pages to `nav` in your site's config.
+Then run `npx doctypes build`, or `npx doctypes check --strict` in CI. Add the pages to `nav` in your site's config.
 
 The site needs the `admonition`, `attr_list`, `tables` and `pymdownx.superfences` Markdown extensions.
 
@@ -63,6 +69,8 @@ POWERTOOLS_DIR=/path/to/checkout node src/cli.ts build -c examples/powertools.co
 ```
 
 Read [`PROVENANCE.md`](PROVENANCE.md) before contributing.
+
+To release a version, change it with `npm version <version> --no-git-tag-version`, merge that to `main`, then create a GitHub release with the tag `v<version>`. The [release workflow](.github/workflows/release.yml) publishes it to npm.
 
 ## License
 

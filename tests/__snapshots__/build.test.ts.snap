@@ -86,9 +86,44 @@ title: "Other"
 
 # Other
 
+## Store { #Store }
+
+Interface · \`@shop/cart\` · [Source](https://example.com/packages/cart/src/index.ts#L57)
+
+Stores carts, set up with [\`CartOptions\`](#CartOptions) or [sizes](#Size).
+
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| \`name\` (readonly) | <code>string</code> |  |
+
+**Methods**
+
+\`\`\`typescript
+save(cart: Cart): void
+save(cart: Cart, id: string): void
+\`\`\`
+
+### load() { #Store.load }
+
+\`\`\`typescript
+load(id: string): Cart
+\`\`\`
+
+Loads a cart.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| \`id\` | <code>string</code> | which cart |
+
+**Returns** <code>[Cart](cart.md#Cart)</code>
+
 ## format { #format }
 
-Function · \`@shop/cart\` · [Source](https://example.com/packages/cart/src/index.ts#L54)
+Function · \`@shop/cart\` · [Source](https://example.com/packages/cart/src/index.ts#L70)
 
 \`\`\`typescript
 format(price: Money): string
@@ -107,7 +142,7 @@ Formats a price.
 
 ## handlers { #handlers }
 
-Constant · \`@shop/cart\` · [Source](https://example.com/packages/cart/src/index.ts#L61)
+Constant · \`@shop/cart\` · [Source](https://example.com/packages/cart/src/index.ts#L77)
 
 \`\`\`typescript
 const handlers = {

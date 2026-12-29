@@ -20,6 +20,8 @@ export interface PageConfig {
    * entry points that no other page lists by name.
    */
   symbols?: string[];
+  /** Overrides the project's `showProtected` for this page. */
+  showProtected?: boolean;
 }
 
 export interface DoctypesConfig {
@@ -39,8 +41,15 @@ export interface DoctypesConfig {
   outDir: string;
   /** Link to source code, with `{path}` and `{line}` placeholders. */
   sourceUrl?: string;
+  /** URLs for names documented elsewhere, such as types from dependencies. */
+  externalLinks?: Record<string, string>;
   /** Entry points that don't need a page, as full import paths. */
   ignoreEntryPoints?: string[];
+  /**
+   * Whether to show `protected` members, which matter to people extending a class.
+   * @default false
+   */
+  showProtected?: boolean;
   pages: PageConfig[];
 }
 

@@ -41,6 +41,13 @@ Then run `doctypes build`, or `doctypes check --strict` in CI. Add the pages to 
 
 The site needs the `admonition`, `attr_list`, `tables` and `pymdownx.superfences` Markdown extensions.
 
+## Options
+
+- `showProtected`: show `protected` members, for the whole project or one page. Off by default.
+- `externalLinks`: URLs for names documented elsewhere, such as types from your dependencies.
+
+The comments in [`src/config.ts`](src/config.ts) describe every option, and [`examples/powertools.config.ts`](examples/powertools.config.ts) is a complete example.
+
 ## Requirements
 
 - Node.js 22.18 or later
@@ -51,6 +58,7 @@ The site needs the `admonition`, `attr_list`, `tables` and `pymdownx.superfences
 ```sh
 npm install
 npm run lint && npm run typecheck && npm test
+npm run test:site # needs `pip install -r tests/site/requirements.txt`
 POWERTOOLS_DIR=/path/to/checkout node src/cli.ts build -c examples/powertools.config.ts
 ```
 

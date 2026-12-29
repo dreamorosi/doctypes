@@ -1,6 +1,7 @@
 import type { Comment, Diagnostic, SourceLocation } from './model.ts';
 
 const TAG = /^@([a-zA-Z]+)(?:\s+|$)(.*)$/;
+const INVISIBLE_BEFORE_DECORATOR = /[\u200B\u2060\u2063](?=@)/g;
 const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
 
 interface Block {
@@ -10,6 +11,9 @@ interface Block {
 
 const stripDelimiters = (raw: string): string[] =>
   raw
+    // Invisible separators keep editors from reading decorators in examples as
+    // tags, but break the code when it's copied.
+    .replace(INVISIBLE_BEFORE_DECORATOR, '')
     .replace(/^\/\*\*/, '')
     .replace(/\*\/$/, '')
     .split(/\r?\n/)

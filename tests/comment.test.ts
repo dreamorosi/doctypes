@@ -36,6 +36,15 @@ describe('parseComment', () => {
     expect(comment.params).toEqual({});
   });
 
+  it('removes invisible characters before decorators', () => {
+    const comment = parseComment(
+      '/**\n * ```ts\n * \u2063@inject()\n * ```\n */',
+      location,
+    );
+
+    expect(comment.body).toBe('```ts\n@inject()\n```');
+  });
+
   it('closes and reports a code block that never ends', () => {
     const diagnostics: Diagnostic[] = [];
 

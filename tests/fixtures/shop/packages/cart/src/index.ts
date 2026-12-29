@@ -46,8 +46,24 @@ export class Cart extends Container {
     return this.#items.length;
   }
 
+  /** Recalculates the total. */
+  protected recalculate(): void {}
+
   /** @internal */
   public debug(): void {}
+}
+
+/** Stores carts, set up with {@link Options} or {@link types.Size | sizes}. */
+export interface Store {
+  readonly name: string;
+  /**
+   * Loads a cart.
+   *
+   * @param id - which cart
+   */
+  load(id: string): Cart;
+  save(cart: Cart): void;
+  save(cart: Cart, id: string): void;
 }
 
 /** Formats a price. */

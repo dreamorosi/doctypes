@@ -57,7 +57,7 @@ export interface Member {
 
 export interface InheritedMembers {
   from: TypePart;
-  names: string[];
+  members: { name: string; modifiers: string[] }[];
 }
 
 export type SymbolKind =
